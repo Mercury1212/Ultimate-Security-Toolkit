@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Security Toolkit</title>
+    <!-- QR Code Generator Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <!-- QR Scanner Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --secondary: #94a3b8;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --border: #334155;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Tab System */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.25rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .subtab-content {
+            display: none;
+        }
+
+        .subtab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Shared Card Style */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Shared Button Style */
+        button {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0.25rem;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        button.secondary {
+            background: var(--secondary);
+            color: var(--text);
+        }
+
+        button.danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        button.success {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Shared Input/Textarea Style */
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(14, 26, 42, 0.7);
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        /* Password Generator Styles */
+        .password-display {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+
+        #gen-password {
+            flex: 1;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        #copy-password {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        #length-slider {
+            flex: 1;
+        }
+
+        #length-value {
+            width: 70px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .strength-meter {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+
+        #strength-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--danger);
+            transition: width 0.3s;
+        }
+
+        /* QR Code Styles */
+        #qr-preview {
+            border: 1px dashed var(--secondary);
+            padding: 1rem;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+        }
+
+        .qr-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Scanner Styles */
+        #scanner-container {
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        #scanner-video {
+            width: 100%;
+            display: block;
+        }
+
+        #scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--accent);
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+
+        /* Text Scrambler/Encryptor Styles */
+        .dual-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dual-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            animation: fadeIn 0.3s;
+            display: none;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ultimate Security Toolkit</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="password">Password Generator</button>
+            <button class="tab-btn" data-tab="qr">QR Code Tools</button>
+            <button class="tab-btn" data-tab="scrambler">Text Scrambler</button>
+            <button class="tab-btn" data-tab="encryptor">Text Encryptor</button>
+        </div>
+        
+        <!-- Password Generator -->
+        <div id="password" class="tab-content active">
+            <div class="card">
+                <h2>Password Generator</h2>
+                
+                <div class="password-display">
+                    <input type="text" id="gen-password" readonly>
+                    <button id="copy-password">Copy</button>
+                </div>
+                
+                <div class="range-container">
+                    <input type="range" id="length-slider" min="4" max="128" value="16">
+                    <input type="number" id="length-value" min="4" max="128" value="16">
+                </div>
+                
+                <div class="options-grid">
+                    <label class="option">
+                        <input type="checkbox" id="use-uppercase" checked>
+                        Uppercase (A-Z)
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" id="use-lowercase" checked>
+                        Lowercase (a-z)
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" id="use-numbers" checked>
+                        Numbers (0-9)
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" id="use-symbols" checked>
+                        Symbols (!@#$)
+                    </label>
+                </div>
+                
+                <label for="exclude-chars">Exclude Characters</label>
+                <input type="text" id="exclude-chars" placeholder="e.g., l1O0">
+                
+                <div class="strength-meter">
+                    <div id="strength-bar"></div>
+                </div>
+                <div class="status" id="strength-text">Strength: Very Strong</div>
+                
+                <button id="generate-password" style="margin-top: 1rem;">Generate Password</button>
+            </div>
+        </div>
+        
+        <!-- QR Code Tools -->
+        <div id="qr" class="tab-content">
+            <div class="card">
+                <div class="tabs" style="margin-bottom: 1rem;">
+                    <button class="tab-btn active" data-subtab="generate">Generate QR</button>
+                    <button class="tab-btn" data-subtab="scan">Scan QR</button>
+                </div>
+                
+                <!-- QR Generation Panel -->
+                <div id="generate" class="subtab-content active">
+                    <div id="qr-preview">
+                        <div>QR Code will appear here</div>
+                    </div>
+                    
+                    <label for="qr-content">Content</label>
+                    <textarea id="qr-content" placeholder="Text, URL, etc."></textarea>
+                    
+                    <div class="qr-controls">
+                        <div>
+                            <label for="qr-size">Size (px)</label>
+                            <input type="number" id="qr-size" min="100" max="1000" value="300">
+                        </div>
+                        <div>
+                            <label for="qr-color">Color</label>
+                            <input type="color" id="qr-color" value="#000000">
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button id="generate-qr">Generate QR</button>
+                        <button id="download-qr" class="secondary" disabled>Download</button>
+                        <button id="clear-qr" class="danger">Clear</button>
+                    </div>
+                </div>
+                
+                <!-- QR Scanning Panel -->
+                <div id="scan" class="subtab-content">
+                    <div style="margin-bottom: 1rem;">
+                        <select id="camera-select" class="full-width"></select>
+                    </div>
+                    
+                    <div id="scanner-container">
+                        <video id="scanner-video" width="100%"></video>
+                        <div id="scanner-overlay"></div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button id="start-scan" class="success">Start Scanning</button>
+                        <button id="stop-scan" class="danger" disabled>Stop</button>
+                    </div>
+                    
+                    <div id="scan-result" style="margin-top: 1rem; padding: 1rem; background: var(--card); border-radius: 8px; display: none;">
+                        <strong>Scanned Result:</strong>
+                        <div id="scanned-data" style="word-break: break-all; margin-top: 0.5rem;"></div>
+                        <button id="copy-result" class="secondary" style="margin-top: 0.5rem;">Copy Result</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Text Scrambler -->
+        <div id="scrambler" class="tab-content">
+            <div class="card">
+                <h2>Reversible Text Scrambler</h2>
+                
+                <div class="dual-column">
+                    <div>
+                        <label for="scrambler-input">Input Text</label>
+                        <textarea id="scrambler-input" placeholder="Type text to scramble"></textarea>
+                        <div class="btn-group">
+                            <button id="scramble-btn">Scramble →</button>
+                            <button id="copy-input" class="secondary">Copy</button>
+                            <button id="clear-input" class="danger">Clear</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="scrambler-output">Scrambled Text</label>
+                        <textarea id="scrambler-output" placeholder="Scrambled result"></textarea>
+                        <div class="btn-group">
+                            <button id="unscramble-btn">← Unscramble</button>
+                            <button id="copy-output" class="secondary">Copy</button>
+                            <button id="clear-output" class="danger">Clear</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <label for="scrambler-seed">Seed (for unscrambling)</label>
+                <input type="text" id="scrambler-seed" placeholder="Enter any seed phrase">
+            </div>
+        </div>
+        
+        <!-- Text Encryptor -->
+        <div id="encryptor" class="tab-content">
+            <div class="card">
+                <h2>Text Encryptor/Decryptor</h2>
+                
+                <div class="dual-column">
+                    <div>
+                        <label for="encryptor-input">Input Text</label>
+                        <textarea id="encryptor-input" placeholder="Text to encrypt"></textarea>
+                        <div class="btn-group">
+                            <button id="encrypt-btn">Encrypt →</button>
+                            <button id="paste-input" class="secondary">Paste</button>
+                            <button id="clear-enc-input" class="danger">Clear</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="encryptor-output">Output</label>
+                        <textarea id="encryptor-output" placeholder="Encrypted result"></textarea>
+                        <div class="btn-group">
+                            <button id="decrypt-btn" class="success">← Decrypt</button>
+                            <button id="copy-enc-output" class="secondary">Copy</button>
+                            <button id="clear-enc-output" class="danger">Clear</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <label for="encryptor-password">Password</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="password" id="encryptor-password" placeholder="Encryption password">
+                    <button id="toggle-password" class="secondary">👁</button>
+                </div>
+                
+                <div class="status" id="encryptor-status">Ready</div>
+                
+                <button id="wipe-all" class="danger" style="margin-top: 1rem;">Wipe All</button>
+            </div>
+        </div>
+        
+        <!-- Toast Notification -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // Tab System
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                
+                // Stop scanner when switching away from QR tab
+                if (btn.dataset.tab !== 'qr' && scanner) {
+                    stopScanner();
+                }
+            });
+        });
+
+        // Sub-tab System for QR Tools
+        document.querySelectorAll('[data-subtab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-subtab]').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.subtab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.subtab).classList.add('active');
+                
+                // Stop scanner when switching to generator
+                if (btn.dataset.subtab !== 'scan' && scanner) {
+                    stopScanner();
+                }
+                
+                // Initialize scanner when switching to scan tab
+                if (btn.dataset.subtab === 'scan') {
+                    setupScanner();
+                }
+            });
+        });
+
+        // Toast Notification System
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        // Password Generator
+        (function() {
+            const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+            const numbers = '0123456789';
+            const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            const passwordField = document.getElementById('gen-password');
+            const copyBtn = document.getElementById('copy-password');
+            const generateBtn = document.getElementById('generate-password');
+            const lengthSlider = document.getElementById('length-slider');
+            const lengthValue = document.getElementById('length-value');
+            const useUppercase = document.getElementById('use-uppercase');
+            const useLowercase = document.getElementById('use-lowercase');
+            const useNumbers = document.getElementById('use-numbers');
+            const useSymbols = document.getElementById('use-symbols');
+            const excludeChars = document.getElementById('exclude-chars');
+            const strengthBar = document.getElementById('strength-bar');
+            const strengthText = document.getElementById('strength-text');
+            
+            function generatePassword() {
+                let charset = '';
+                if (useUppercase.checked) charset += uppercase;
+                if (useLowercase.checked) charset += lowercase;
+                if (useNumbers.checked) charset += numbers;
+                if (useSymbols.checked) charset += symbols;
+                
+                // Remove excluded characters
+                if (excludeChars.value) {
+                    const excluded = new Set(excludeChars.value.split(''));
+                    charset = charset.split('').filter(c => !excluded.has(c)).join('');
+                }
+                
+                if (!charset) {
+                    showToast('Please select at least one character set');
+                    return;
+                }
+                
+                const length = parseInt(lengthSlider.value);
+                let password = '';
+                const array = new Uint32Array(length);
+                window.crypto.getRandomValues(array);
+                
+                for (let i = 0; i < length; i++) {
+                    password += charset[array[i] % charset.length];
+                }
+                
+                passwordField.value = password;
+                updateStrength(password, charset);
+            }
+            
+            function updateStrength(password, charset) {
+                // Calculate entropy bits
+                const entropy = Math.log2(charset.length) * password.length;
+                
+                // Update strength bar (0-100 scale)
+                const strength = Math.min(100, entropy * 0.8);
+                strengthBar.style.width = `${strength}%`;
+                
+                // Update color and text
+                if (strength < 40) {
+                    strengthBar.style.backgroundColor = 'var(--danger)';
+                    strengthText.textContent = 'Strength: Weak';
+                } else if (strength < 70) {
+                    strengthBar.style.backgroundColor = 'orange';
+                    strengthText.textContent = 'Strength: Moderate';
+                } else {
+                    strengthBar.style.backgroundColor = 'var(--success)';
+                    strengthText.textContent = 'Strength: Strong';
+                }
+            }
+            
+            function copyPassword() {
+                passwordField.select();
+                document.execCommand('copy');
+                showToast('Password copied to clipboard');
+            }
+            
+            // Event listeners
+            generateBtn.addEventListener('click', generatePassword);
+            copyBtn.addEventListener('click', copyPassword);
+            lengthSlider.addEventListener('input', () => {
+                lengthValue.value = lengthSlider.value;
+                generatePassword();
+            });
+            lengthValue.addEventListener('input', () => {
+                lengthSlider.value = lengthValue.value;
+                generatePassword();
+            });
+            
+            [useUppercase, useLowercase, useNumbers, useSymbols].forEach(checkbox => {
+                checkbox.addEventListener('change', generatePassword);
+            });
+            
+            excludeChars.addEventListener('input', generatePassword);
+            
+            // Initial generation
+            generatePassword();
+        })();
+
+        // QR Code Tools
+        (function() {
+            // QR Generation
+            const qrContent = document.getElementById('qr-content');
+            const qrPreview = document.getElementById('qr-preview');
+            const generateBtn = document.getElementById('generate-qr');
+            const downloadBtn = document.getElementById('download-qr');
+            const clearBtn = document.getElementById('clear-qr');
+            const sizeInput = document.getElementById('qr-size');
+            const colorInput = document.getElementById('qr-color');
+
+            function generateQR() {
+                const text = qrContent.value.trim();
+                if (!text) {
+                    showToast('Please enter content for the QR code');
+                    return;
+                }
+                
+                qrPreview.innerHTML = '';
+                
+                try {
+                    // Using your original QRCodeJS library
+                    new QRCode(qrPreview, {
+                        text: text,
+                        width: parseInt(sizeInput.value),
+                        height: parseInt(sizeInput.value),
+                        colorDark: colorInput.value,
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                    downloadBtn.disabled = false;
+                    showToast('QR code generated');
+                } catch (error) {
+                    console.error('QR Generation Error:', error);
+                    showToast('Error generating QR code');
+                    qrPreview.innerHTML = '<div style="color:var(--danger)">Generation failed</div>';
+                }
+            }
+
+            function downloadQR() {
+                const canvas = qrPreview.querySelector('canvas');
+                if (!canvas) {
+                    showToast('No QR code to download');
+                    return;
+                }
+                
+                const link = document.createElement('a');
+                link.download = 'qrcode.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+
+            function clearQR() {
+                qrPreview.innerHTML = '<div>QR Code will appear here</div>';
+                downloadBtn.disabled = true;
+                qrContent.value = '';
+            }
+
+            // QR Scanning
+            const video = document.getElementById('scanner-video');
+            const cameraSelect = document.getElementById('camera-select');
+            const startBtn = document.getElementById('start-scan');
+            const stopBtn = document.getElementById('stop-scan');
+            const scanResult = document.getElementById('scan-result');
+            const scannedData = document.getElementById('scanned-data');
+            const copyResultBtn = document.getElementById('copy-result');
+            
+            let scanner;
+            let currentStream;
+
+            async function setupScanner() {
+                try {
+                    const codeReader = new ZXing.BrowserMultiFormatReader();
+                    const devices = await codeReader.listVideoInputDevices();
+                    
+                    cameraSelect.innerHTML = '';
+                    devices.forEach(device => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.text = device.label || `Camera ${cameraSelect.length + 1}`;
+                        cameraSelect.appendChild(option);
+                    });
+                    
+                    return codeReader;
+                } catch (error) {
+                    console.error('Scanner setup error:', error);
+                    showToast('Error setting up scanner');
+                    return null;
+                }
+            }
+
+            async function startScanner() {
+                try {
+                    if (!scanner) {
+                        scanner = await setupScanner();
+                        if (!scanner) return;
+                    }
+                    
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    scanResult.style.display = 'none';
+                    
+                    const deviceId = cameraSelect.value || undefined;
+                    currentStream = await scanner.decodeFromVideoDevice(deviceId, video, (result, error) => {
+                        if (result) {
+                            scannedData.textContent = result.text;
+                            scanResult.style.display = 'block';
+                            showToast('QR code scanned!');
+                        }
+                        if (error && !(error instanceof ZXing.NotFoundException)) {
+                            console.error('Scanning error:', error);
+                        }
+                    });
+                    
+                    showToast('Scanner started');
+                } catch (error) {
+                    console.error('Scanning error:', error);
+                    showToast('Error starting scanner');
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                }
+            }
+
+            function stopScanner() {
+                if (scanner && currentStream) {
+                    scanner.reset();
+                    currentStream.getTracks().forEach(track => track.stop());
+                    currentStream = null;
+                }
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                showToast('Scanner stopped');
+            }
+
+            function copyScanResult() {
+                const text = scannedData.textContent;
+                if (!text) return;
+                
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Copied to clipboard'))
+                    .catch(err => {
+                        console.error('Copy failed:', err);
+                        showToast('Failed to copy');
+                    });
+            }
+
+            // Event listeners
+            generateBtn.addEventListener('click', generateQR);
+            downloadBtn.addEventListener('click', downloadQR);
+            clearBtn.addEventListener('click', clearQR);
+            startBtn.addEventListener('click', startScanner);
+            stopBtn.addEventListener('click', stopScanner);
+            copyResultBtn.addEventListener('click', copyScanResult);
+
+            // Initialize scanner when QR tab is shown
+            document.getElementById('qr').addEventListener('click', () => {
+                if (document.querySelector('[data-subtab="scan"].active')) {
+                    setupScanner();
+                }
+            });
+        })();
+
+        // Text Scrambler
+        (function() {
+            const input = document.getElementById('scrambler-input');
+            const output = document.getElementById('scrambler-output');
+            const scrambleBtn = document.getElementById('scramble-btn');
+            const unscrambleBtn = document.getElementById('unscramble-btn');
+            const copyInputBtn = document.getElementById('copy-input');
+            const copyOutputBtn = document.getElementById('copy-output');
+            const clearInputBtn = document.getElementById('clear-input');
+            const clearOutputBtn = document.getElementById('clear-output');
+            const seedInput = document.getElementById('scrambler-seed');
+            
+            // Seeded random number generator
+            function mulberry32(seed) {
+                return function() {
+                    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+                    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+            
+            // Shuffle array with seed
+            function shuffle(array, seed) {
+                const rng = mulberry32(seed);
+                const result = [...array];
+                
+                for (let i = result.length - 1; i > 0; i--) {
+                    const j = Math.floor(rng() * (i + 1));
+                    [result[i], result[j]] = [result[j], result[i]];
+                }
+                
+                return result;
+            }
+            
+            // Create seed from string
+            function stringToSeed(str) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    hash = (Math.imul(31, hash) + str.charCodeAt(i)) | 0;
+                }
+                return hash;
+            }
+            
+            function scrambleText() {
+                const text = input.value;
+                if (!text) {
+                    showToast('Please enter text to scramble');
+                    return;
+                }
+                
+                const seed = stringToSeed(seedInput.value || 'default');
+                const chars = text.split('');
+                const scrambled = shuffle(chars, seed).join('');
+                output.value = scrambled;
+            }
+            
+            function unscrambleText() {
+                const scrambled = output.value;
+                if (!scrambled) {
+                    showToast('Please enter scrambled text');
+                    return;
+                }
+                
+                const seed = stringToSeed(seedInput.value || 'default');
+                const indices = Array.from({ length: scrambled.length }, (_, i) => i);
+                const shuffledIndices = shuffle(indices, seed);
+                
+                const result = [];
+                for (let i = 0; i < scrambled.length; i++) {
+                    result[shuffledIndices[i]] = scrambled[i];
+                }
+                
+                input.value = result.join('');
+            }
+            
+            // Event listeners
+            scrambleBtn.addEventListener('click', scrambleText);
+            unscrambleBtn.addEventListener('click', unscrambleText);
+            copyInputBtn.addEventListener('click', () => {
+                input.select();
+                document.execCommand('copy');
+                showToast('Input copied to clipboard');
+            });
+            copyOutputBtn.addEventListener('click', () => {
+                output.select();
+                document.execCommand('copy');
+                showToast('Output copied to clipboard');
+            });
+            clearInputBtn.addEventListener('click', () => {
+                input.value = '';
+            });
+            clearOutputBtn.addEventListener('click', () => {
+                output.value = '';
+            });
+        })();
+
+        // Text Encryptor
+        (function() {
+            const input = document.getElementById('encryptor-input');
+            const output = document.getElementById('encryptor-output');
+            const encryptBtn = document.getElementById('encrypt-btn');
+            const decryptBtn = document.getElementById('decrypt-btn');
+            const pasteBtn = document.getElementById('paste-input');
+            const copyBtn = document.getElementById('copy-enc-output');
+            const clearInputBtn = document.getElementById('clear-enc-input');
+            const clearOutputBtn = document.getElementById('clear-enc-output');
+            const passwordInput = document.getElementById('encryptor-password');
+            const togglePassBtn = document.getElementById('toggle-password');
+            const statusEl = document.getElementById('encryptor-status');
+            const wipeBtn = document.getElementById('wipe-all');
+            
+            // URL-safe base64 encoding/decoding
+            function base64UrlEncode(buffer) {
+                const base64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+                return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            }
+            
+            function base64UrlDecode(str) {
+                str = str.replace(/-/g, '+').replace(/_/g, '/');
+                const pad = str.length % 4;
+                if (pad) str += '='.repeat(4 - pad);
+                return Uint8Array.from(atob(str), c => c.charCodeAt(0));
+            }
+            
+            // Derive encryption key from password
+            async function deriveKey(password, salt) {
+                const encoder = new TextEncoder();
+                const baseKey = await crypto.subtle.importKey(
+                    'raw',
+                    encoder.encode(password),
+                    { name: 'PBKDF2' },
+                    false,
+                    ['deriveKey']
+                );
+                
+                return crypto.subtle.deriveKey(
+                    {
+                        name: 'PBKDF2',
+                        salt: encoder.encode(salt),
+                        iterations: 100000,
+                        hash: 'SHA-256'
+                    },
+                    baseKey,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['encrypt', 'decrypt']
+                );
+            }
+            
+            async function encrypt() {
+                try {
+                    const text = input.value;
+                    const password = passwordInput.value;
+                    
+                    if (!text) {
+                        statusEl.textContent = 'Please enter text to encrypt';
+                        return;
+                    }
+                    if (!password) {
+                        statusEl.textContent = 'Please enter a password';
+                        return;
+                    }
+                    
+                    statusEl.textContent = 'Encrypting...';
+                    
+                    // Generate random salt and IV
+                    const salt = crypto.getRandomValues(new Uint8Array(16));
+                    const iv = crypto.getRandomValues(new Uint8Array(12));
+                    
+                    // Derive key and encrypt
+                    const key = await deriveKey(password, salt);
+                    const encoder = new TextEncoder();
+                    const encrypted = await crypto.subtle.encrypt(
+                        { name: 'AES-GCM', iv },
+                        key,
+                        encoder.encode(text)
+                    );
+                    
+                    // Combine salt + iv + ciphertext
+                    const combined = new Uint8Array(salt.length + iv.length + encrypted.byteLength);
+                    combined.set(salt, 0);
+                    combined.set(iv, salt.length);
+                    combined.set(new Uint8Array(encrypted), salt.length + iv.length);
+                    
+                    // Output as URL-safe base64
+                    output.value = base64UrlEncode(combined);
+                    statusEl.textContent = 'Encryption successful';
+                    showToast('Text encrypted');
+                } catch (error) {
+                    statusEl.textContent = 'Encryption failed';
+                    console.error(error);
+                }
+            }
+            
+            async function decrypt() {
+                try {
+                    const encrypted = output.value || input.value;
+                    const password = passwordInput.value;
+                    
+                    if (!encrypted) {
+                        statusEl.textContent = 'Please enter encrypted text';
+                        return;
+                    }
+                    if (!password) {
+                        statusEl.textContent = 'Please enter the password';
+                        return;
+                    }
+                    
+                    statusEl.textContent = 'Decrypting...';
+                    
+                    // Decode base64 and extract parts
+                    const combined = base64UrlDecode(encrypted);
+                    if (combined.length < 28) {
+                        statusEl.textContent = 'Invalid encrypted data';
+                        return;
+                    }
+                    
+                    const salt = combined.slice(0, 16);
+                    const iv = combined.slice(16, 28);
+                    const ciphertext = combined.slice(28);
+                    
+                    // Derive key and decrypt
+                    const key = await deriveKey(password, salt);
+                    const decrypted = await crypto.subtle.decrypt(
+                        { name: 'AES-GCM', iv },
+                        key,
+                        ciphertext
+                    );
+                    
+                    // Output decrypted text
+                    const decoder = new TextDecoder();
+                    input.value = decoder.decode(decrypted);
+                    statusEl.textContent = 'Decryption successful';
+                    showToast('Text decrypted');
+                } catch (error) {
+                    statusEl.textContent = 'Decryption failed - wrong password?';
+                    console.error(error);
+                }
+            }
+            
+            async function pasteFromClipboard() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    input.value = text;
+                    showToast('Pasted from clipboard');
+                } catch (error) {
+                    statusEl.textContent = 'Failed to read clipboard';
+                }
+            }
+            
+            function togglePassword() {
+                passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+            }
+            
+            function wipeAll() {
+                input.value = '';
+                output.value = '';
+                passwordInput.value = '';
+                statusEl.textContent = 'Ready';
+            }
+            
+            // Event listeners
+            encryptBtn.addEventListener('click', encrypt);
+            decryptBtn.addEventListener('click', decrypt);
+            pasteBtn.addEventListener('click', pasteFromClipboard);
+            copyBtn.addEventListener('click', () => {
+                output.select();
+                document.execCommand('copy');
+                showToast('Copied to clipboard');
+            });
+            clearInputBtn.addEventListener('click', () => {
+                input.value = '';
+            });
+            clearOutputBtn.addEventListener('click', () => {
+                output.value = '';
+            });
+            togglePassBtn.addEventListener('click', togglePassword);
+            wipeBtn.addEventListener('click', wipeAll);
+        })();
+    </script>
+</body>
+</html>
